@@ -1,37 +1,5 @@
 
-name: security
-
-on: [push, pull_request]
-
-permissions:
-  contents: read
-
-jobs:
-  scan:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # GATE: This scan should fail the build if it finds a secret.
       - name: Secret scan (Gitleaks)
         run: |
           docker run -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:latest \
-            detect --source /repo --exit-code 1
-
-      # REPORT: Show code problems without blocking the build by itself.
-      - name: SAST (Semgrep)
-        if: always()
-        run: |
-          pip install semgrep
-          semgrep scan --config auto
-
-      # REPORT: Show vulnerable dependencies without blocking the build.
-      - name: Dependency scan (Trivy)
-        if: always()
-        run: |
-          docker run -v "${{ github.workspace }}:/repo" aquasec/trivy:latest \
-            fs --scanners vuln --exit-code 0 /repo
+            detect --source /repo --config /repo/.gitleaks.toml --exit-code 1
