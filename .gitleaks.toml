@@ -1,0 +1,9 @@
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "synthetic-aws-access-key"
+description = "Fake AWS access key used for this security lab"
+regex = '''AKIA[0-9A-Z]{16}'''
+keywords = ["AKIA"]
